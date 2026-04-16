@@ -1,0 +1,85 @@
+# MatCLIP Configuration
+
+# Data
+data:
+  root_dir: "./data"
+  materials_project_api_key: ""  # Set via MP_API_KEY env var
+  num_materials: 10000  # Start small, scale up
+  xrd_wavelength: "CuKa"  # Cu K-alpha radiation
+  xrd_two_theta_range: [5, 90]
+  xrd_num_points: 512  # Discretized XRD pattern length
+  max_text_length: 256
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  num_workers: 4
+  batch_size: 64
+
+# Crystal Graph Encoder (CGCNN-style)
+crystal_encoder:
+  atom_feature_dim: 92  # One-hot element encoding
+  edge_feature_dim: 41  # Gaussian distance expansion
+  hidden_dim: 256
+  num_conv_layers: 4
+  num_gaussian: 41
+  cutoff: 8.0  # Angstroms
+  max_neighbors: 12
+
+# XRD Encoder
+xrd_encoder:
+  input_dim: 512  # Matches xrd_num_points
+  hidden_dims: [64, 128, 256]
+  kernel_sizes: [7, 5, 3]
+  pool_sizes: [2, 2, 2]
+  dropout: 0.1
+
+# Text Encoder
+text_encoder:
+  model_name: "m3rg-iitd/matscibert"  # MatSciBERT
+  freeze_layers: 8  # Freeze first 8 of 12 layers
+  pooling: "cls"  # Use [CLS] token
+
+# Projection Heads
+projection:
+  input_dims:  # Output dims from each encoder
+    crystal: 256
+    xrd: 256
+    text: 768  # MatSciBERT hidden size
+  shared_dim: 256  # Shared embedding dimension
+  hidden_dim: 512
+  num_layers: 2
+  normalize: true  # L2-normalize embeddings
+
+# Contrastive Learning
+contrastive:
+  temperature: 0.07
+  loss_weights:
+    crystal_text: 1.0
+    crystal_xrd: 1.0
+    xrd_text: 0.5  # Optional cross-pair
+
+# Training
+training:
+  epochs: 100
+  learning_rate: 3.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 5
+  scheduler: "cosine"
+  grad_clip_norm: 1.0
+  mixed_precision: true
+  seed: 42
+  save_every: 10
+  eval_every: 5
+  checkpoint_dir: "./checkpoints"
+
+# Evaluation
+evaluation:
+  retrieval_k: [1, 5, 10, 20]
+  tsne_perplexity: 30
+  umap_n_neighbors: 15
+
+# Logging
+logging:
+  use_wandb: false
+  project_name: "matclip"
+  log_every: 50

@@ -1,0 +1,47 @@
+# Secrets
+.env
+*.key
+MP_API_KEY
+
+# Data (large files, re-downloadable)
+data/
+checkpoints/
+checkpoints_v2/
+results/
+results_v2/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+dist/
+build/
+*.so
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+._*
+
+# Logs
+*.log
+nohup.out
+
+# PyTorch
+*.pt
+*.pth
+*.ckpt

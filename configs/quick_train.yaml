@@ -1,0 +1,77 @@
+# Quick training config for demo / testing
+# Uses smaller model + fewer epochs for fast iteration
+
+data:
+  root_dir: "./data"
+  materials_project_api_key: ""
+  num_materials: 500
+  xrd_wavelength: "CuKa"
+  xrd_two_theta_range: [5, 90]
+  xrd_num_points: 512
+  max_text_length: 256
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  num_workers: 0
+  batch_size: 16
+
+crystal_encoder:
+  atom_feature_dim: 92
+  edge_feature_dim: 41
+  hidden_dim: 128
+  num_conv_layers: 3
+  num_gaussian: 41
+  cutoff: 8.0
+  max_neighbors: 12
+
+xrd_encoder:
+  input_dim: 512
+  hidden_dims: [32, 64, 128]
+  kernel_sizes: [7, 5, 3]
+  pool_sizes: [2, 2, 2]
+  dropout: 0.1
+
+text_encoder:
+  model_name: "bert-base-uncased"
+  freeze_layers: 10
+  pooling: "cls"
+
+projection:
+  input_dims:
+    crystal: 128
+    xrd: 128
+    text: 768
+  shared_dim: 128
+  hidden_dim: 256
+  num_layers: 2
+  normalize: true
+
+contrastive:
+  temperature: 0.07
+  loss_weights:
+    crystal_text: 1.0
+    crystal_xrd: 1.0
+    xrd_text: 0.5
+
+training:
+  epochs: 30
+  learning_rate: 3.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 3
+  scheduler: "cosine"
+  grad_clip_norm: 1.0
+  mixed_precision: false
+  seed: 42
+  save_every: 10
+  eval_every: 5
+  checkpoint_dir: "./checkpoints"
+
+evaluation:
+  retrieval_k: [1, 5, 10, 20]
+  tsne_perplexity: 30
+  umap_n_neighbors: 15
+
+logging:
+  use_wandb: false
+  project_name: "matclip"
+  log_every: 10
